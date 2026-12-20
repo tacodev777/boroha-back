@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: qr-doc-auth-db
+    environment:
+      POSTGRES_DB: qr_doc_auth
+      POSTGRES_USER: qrdocauth
+      POSTGRES_PASSWORD: qrdocauth_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qrdocauth -d qr_doc_auth"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Монолит целиком (API + собранный React): docker compose --profile app up --build
+  app:
+    profiles: ["app"]
+    build:
+      context: ../..
+      dockerfile: solution/deploy/Dockerfile
+    container_name: qr-doc-auth-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: "Host=postgres;Port=5432;Database=qr_doc_auth;Username=qrdocauth;Password=qrdocauth_dev"
+      # Значения ниже нужно заменить: ACCESS_CODE - код входа организации, MASTER_KEY - 32 байта в base64 (openssl rand -base64 32)
+      Auth__ApiKey: "${ACCESS_CODE:?задайте ACCESS_CODE}"
+      KeyProtection__MasterKey: "${MASTER_KEY:?задайте MASTER_KEY}"
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:

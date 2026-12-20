@@ -1,0 +1,6 @@
+@QrDocAuth.Api_HostAddress = http://localhost:5236
+
+GET {{QrDocAuth.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
