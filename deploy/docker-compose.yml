@@ -15,20 +15,17 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-
-  # Монолит целиком (API + собранный React): docker compose --profile app up --build
   app:
     profiles: ["app"]
     build:
-      context: ../..
-      dockerfile: solution/deploy/Dockerfile
+      context: ..
+      dockerfile: deploy/Dockerfile
     container_name: qr-doc-auth-app
     depends_on:
       postgres:
         condition: service_healthy
     environment:
       ConnectionStrings__Default: "Host=postgres;Port=5432;Database=qr_doc_auth;Username=qrdocauth;Password=qrdocauth_dev"
-      # Значения ниже нужно заменить: ACCESS_CODE - код входа организации, MASTER_KEY - 32 байта в base64 (openssl rand -base64 32)
       Auth__ApiKey: "${ACCESS_CODE:?задайте ACCESS_CODE}"
       KeyProtection__MasterKey: "${MASTER_KEY:?задайте MASTER_KEY}"
     ports:
